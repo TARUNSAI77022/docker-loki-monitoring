@@ -1,0 +1,23 @@
+prometheus.exporter.cadvisor "docker" {
+  docker_host = "unix:///var/run/docker.sock"
+}
+prometheus.scrape "docker" {
+  targets = prometheus.exporter.cadvisor.docker.targets
+  job_name = "cadvisor"
+  forward_to = [prometheus.relabel.container_usage.receiver]
+}
+prometheus.relabel "container_usage" {
+  forward_to = [prometheus.remote_write.local.receiver]
+
+  rule {
+    source_labels = ["__name__"]
+    regex         = "container_cpu_usage_seconds_total|container_memory_working_set_bytes"
+    action        = "keep"
+  }
+}
+
+prometheus.remote_write "local" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}

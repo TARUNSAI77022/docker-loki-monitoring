@@ -1,0 +1,102 @@
+services:
+  grafana:
+    image: grafana/grafana:13.3.2
+    restart: unless-stopped
+    ports: ['127.0.0.1:3000:3000']
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      LOKI_USER: ${LOKI_USER:?Set LOKI_USER}
+      LOKI_PASSWORD: ${LOKI_PASSWORD:?Set LOKI_PASSWORD}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    restart: unless-stopped
+    command: ['--config.file=/etc/prometheus/prometheus.yml','--storage.tsdb.path=/prometheus','--storage.tsdb.retention.time=15d','--web.enable-remote-write-receiver']
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+  loki-backend:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ['-config.file=/etc/loki/config.yml']
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/config.yml:ro
+      - loki:/loki
+  loki:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['127.0.0.1:3100:3100']
+    environment:
+      LOKI_USER: ${LOKI_USER:?Set LOKI_USER}
+      LOKI_PASSWORD: ${LOKI_PASSWORD:?Set LOKI_PASSWORD}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    command:
+      - sh
+      - -c
+      - |
+        export LOKI_PASSWORD_HASH=$$(caddy hash-password --plaintext "$$LOKI_PASSWORD")
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [loki-backend]
+  alloy:
+    image: grafana/alloy:v1.21.3
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    command: ['run','--server.http.listen-addr=0.0.0.0:12345','--storage.path=/var/lib/alloy/data','/etc/alloy/config.alloy']
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /:/rootfs:ro,rslave
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+      - alloy:/var/lib/alloy/data
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-south-1}
+      S3_BUCKET: ${S3_BUCKET:?Set S3_BUCKET}
+      SERVER_NAME: ${SERVER_NAME:-demo-server-01}
+      LOKI_USER: ${LOKI_USER:?Set LOKI_USER}
+      LOKI_PASSWORD: ${LOKI_PASSWORD:?Set LOKI_PASSWORD}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes:
+      - backup:/state
+    depends_on: [loki]
+    healthcheck:
+      test: ['CMD','python','/app/archive.py','health']
+      interval: 5m
+      timeout: 10s
+      retries: 2
+volumes:
+  grafana:
+  prometheus:
+  loki:
+  alloy:
+  backup:

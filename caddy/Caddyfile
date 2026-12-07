@@ -1,0 +1,6 @@
+:3100 {
+	basic_auth {
+		{$LOKI_USER} {$LOKI_PASSWORD_HASH}
+	}
+	reverse_proxy loki-backend:3100
+}
