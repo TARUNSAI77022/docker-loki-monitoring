@@ -2,7 +2,7 @@ services:
   grafana:
     image: grafana/grafana:13.3.2
     restart: unless-stopped
-    ports: ['127.0.0.1:3000:3000']
+    ports: ['3000:3000']
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
@@ -35,7 +35,7 @@ services:
   loki:
     image: caddy:2-alpine
     restart: unless-stopped
-    ports: ['127.0.0.1:3100:3100']
+    ports: ['3100:3100']
     environment:
       LOKI_USER: ${LOKI_USER:?Set LOKI_USER}
       LOKI_PASSWORD: ${LOKI_PASSWORD:?Set LOKI_PASSWORD}
