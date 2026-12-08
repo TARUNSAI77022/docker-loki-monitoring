@@ -9,6 +9,7 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 import boto3
+from botocore.exceptions import ClientError
 import requests
 
 TZ = ZoneInfo('Asia/Kolkata')
@@ -46,12 +47,26 @@ def due_day():
     now = dt.datetime.now(TZ)
     return now.date()-dt.timedelta(days=1 if now.time() >= dt.time(0,30) else 2)
 
-def archive(day):
+def s3_object_exists(s3, bucket, key):
+    try:
+        s3.head_object(Bucket=bucket, Key=key)
+        return True
+    except ClientError as exc:
+        if exc.response.get('Error', {}).get('Code') in ('404', 'NoSuchKey', 'NotFound'):
+            return False
+        raise
+
+def archive(day, skip_if_empty=False):
     marker = STATE / (str(day)+'.done')
     if marker.exists():
         return
+    bucket = os.environ['S3_BUCKET']
+    key = f"{os.environ['SERVER_NAME']}/{day}-logs.jsonl.gz"
+    s3 = boto3.client('s3')
+    if s3_object_exists(s3, bucket, key):
+        marker.write_text('s3-exists', encoding='utf-8')
+        return
     start = dt.datetime.combine(day, dt.time(), TZ)
-    end = start+dt.timedelta(days=1)
     path = STATE / 'archive.jsonl.gz'
     pending_marker = marker.with_suffix('.pending')
     count = 0
@@ -60,10 +75,10 @@ def archive(day):
             for hour in range(24):
                 a = start+dt.timedelta(hours=hour)
                 count += export_range(ns(a),ns(a+dt.timedelta(hours=1)),out)
-        key = f"docker-logs/{os.environ['SERVER_NAME']}/{day}/logs.jsonl.gz"
-        s3 = boto3.client('s3')
-        s3.upload_file(str(path),os.environ['S3_BUCKET'],key,ExtraArgs={'ServerSideEncryption':'AES256','ContentType':'application/gzip','Metadata':{'entries':str(count)}})
-        head = s3.head_object(Bucket=os.environ['S3_BUCKET'],Key=key)
+        if skip_if_empty and count == 0:
+            return
+        s3.upload_file(str(path),bucket,key,ExtraArgs={'ServerSideEncryption':'AES256','ContentType':'application/gzip','Metadata':{'entries':str(count)}})
+        head = s3.head_object(Bucket=bucket,Key=key)
         if head['ContentLength'] != path.stat().st_size:
             raise RuntimeError('S3 size verification failed')
         pending_marker.write_text(str(count), encoding='utf-8')
@@ -110,10 +125,12 @@ if __name__ == '__main__':
         sys.exit(0 if (STATE/(str(day)+'.done')).exists() else 1)
     last_alert = None
     while True:
-        day = due_day()
-        try:
-            archive(day)
-        except Exception as exc:
-            print(f'BACKUP FAILED: {exc}',flush=True)
-            last_alert = send_failure_email(day, exc, last_alert)
+        latest_due = due_day()
+        for offset in range(6, -1, -1):
+            day = latest_due - dt.timedelta(days=offset)
+            try:
+                archive(day, skip_if_empty=(offset > 0))
+            except Exception as exc:
+                print(f'BACKUP FAILED ({day}): {exc}',flush=True)
+                last_alert = send_failure_email(day, exc, last_alert)
         time.sleep(300)
