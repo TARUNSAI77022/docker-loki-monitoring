@@ -7,78 +7,6 @@
   "panels": [
     {
       "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 0 },
-      "id": 7,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": false,
-        "showCommonLabels": false,
-        "showLabels": false,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{job=\"application\", service=~\"$service\", detected_level=~\"$level\"} |= \"$search\" | json | line_format \"[{{.service}}] {{if .Message}}{{.Message}}{{else}}{{__line__}}{{end}}\"",
-          "refId": "A"
-        }
-      ],
-      "title": "Application Logs (Clean View)",
-      "type": "logs"
-    },
-    {
-      "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 11 },
-      "id": 5,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": false,
-        "showCommonLabels": false,
-        "showLabels": false,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{job=\"application\", service=~\"$service\"} |= \"responded \" | json | StatusCode >= 200 | Elapsed > 1000 | line_format \"[{{.service}}] {{.RequestMethod}} {{.RequestPath}} -> {{.StatusCode}} | {{.Elapsed}} ms | User={{.UserId}}\"",
-          "refId": "A"
-        }
-      ],
-      "title": "Slow API Requests (> 1s)",
-      "type": "logs"
-    },
-    {
-      "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 11 },
-      "id": 6,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": false,
-        "showCommonLabels": false,
-        "showLabels": false,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{job=\"application\", service=~\"$service\"} |= \"responded \" | json | StatusCode >= 500 | line_format \"[{{.service}}] {{.RequestMethod}} {{.RequestPath}} -> {{.StatusCode}} | {{.Elapsed}} ms | User={{.UserId}}\"",
-          "refId": "A"
-        }
-      ],
-      "title": "Failed APIs (5xx Errors)",
-      "type": "logs"
-    },
-    {
-      "datasource": { "type": "loki", "uid": "loki" },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -86,7 +14,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 20 },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
       "id": 3,
       "options": {
         "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom" },
@@ -104,66 +32,16 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 20 },
-      "id": 4,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": false,
-        "showCommonLabels": false,
-        "showLabels": false,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{job=\"application\", service=~\"$service\"} | json | level=~\"(?i)error\" | line_format \"[{{.service}}] {{if .Message}}{{.Message}}{{else}}{{__line__}}{{end}}\"",
-          "refId": "A"
-        }
-      ],
-      "title": "Recent Application Errors",
-      "type": "logs"
-    },
-    {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "short",
           "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 29 },
-      "id": 1,
-      "options": {
-        "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name, id) (rate(container_cpu_usage_seconds_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
-          "legendFormat": "{{name}} {{id}}",
-          "refId": "A"
-        }
-      ],
-      "title": "Container CPU Usage (cores)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 29 },
-      "id": 2,
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "id": 12,
       "options": {
         "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom" },
         "tooltip": { "mode": "multi", "sort": "desc" }
@@ -171,12 +49,12 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name, id) (container_memory_working_set_bytes{id=~\"/docker/.*|/system.slice/docker-.*\"})",
-          "legendFormat": "{{name}} {{id}}",
+          "expr": "avg(node_load1)",
+          "legendFormat": "1m Load Avg",
           "refId": "A"
         }
       ],
-      "title": "Container Memory Working Set",
+      "title": "Server CPU Load (1m)",
       "type": "timeseries"
     },
     {
@@ -195,7 +73,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 37 },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 9 },
       "id": 8,
       "options": {
         "colorMode": "value",
@@ -231,7 +109,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 37 },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 9 },
       "id": 9,
       "options": {
         "colorMode": "value",
@@ -253,12 +131,64 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
+          "unit": "percentunit",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "id": 1,
+      "options": {
+        "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "label_replace(sum by (id) (rate(container_cpu_usage_seconds_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m])), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Container CPU Usage (cores)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 },
+      "id": 2,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "label_replace(sum by (id) (container_memory_working_set_bytes{id=~\"/docker/.*|/system.slice/docker-.*\"}), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Container Memory Working Set",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
           "unit": "Bps",
           "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 37 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
       "id": 10,
       "options": {
         "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom" },
@@ -267,18 +197,18 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name, id) (rate(container_network_receive_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
-          "legendFormat": "{{name}} {{id}} RX",
+          "expr": "sum by (device) (rate(node_network_receive_bytes_total{device!~\"lo|veth.*|br-.*|docker.*\"}[5m]))",
+          "legendFormat": "{{device}} RX",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name, id) (rate(container_network_transmit_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
-          "legendFormat": "{{name}} {{id}} TX",
+          "expr": "sum by (device) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|br-.*|docker.*\"}[5m]))",
+          "legendFormat": "{{device}} TX",
           "refId": "B"
         }
       ],
-      "title": "Container Network Traffic (RX / TX)",
+      "title": "Server Network Traffic (RX / TX)",
       "type": "timeseries"
     },
     {
@@ -290,7 +220,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 45 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 25 },
       "id": 11,
       "options": {
         "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom" },
@@ -299,44 +229,18 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name, id) (rate(container_fs_reads_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
-          "legendFormat": "{{name}} {{id}} Read",
+          "expr": "label_replace(sum by (id) (rate(container_fs_reads_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m])), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}} Read",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name, id) (rate(container_fs_writes_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
-          "legendFormat": "{{name}} {{id}} Write",
+          "expr": "label_replace(sum by (id) (rate(container_fs_writes_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m])), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}} Write",
           "refId": "B"
         }
       ],
       "title": "Container Disk I/O (Read / Write)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 15, "showPoints": "never" }
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 45 },
-      "id": 12,
-      "options": {
-        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom" },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "avg(node_load1)",
-          "legendFormat": "1m Load Avg",
-          "refId": "A"
-        }
-      ],
-      "title": "Server CPU Load (1m)",
       "type": "timeseries"
     }
   ],
@@ -359,34 +263,11 @@
         "refresh": 2,
         "sort": 1,
         "type": "query"
-      },
-      {
-        "allValue": ".*",
-        "current": { "selected": true, "text": ["All"], "value": ["$__all"] },
-        "datasource": { "type": "loki", "uid": "loki" },
-        "definition": "label_values({job=\"application\"}, detected_level)",
-        "includeAll": true,
-        "label": "Level",
-        "multi": true,
-        "name": "level",
-        "options": [],
-        "query": "label_values({job=\"application\"}, detected_level)",
-        "refresh": 2,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": { "selected": false, "text": "", "value": "" },
-        "label": "Search",
-        "name": "search",
-        "options": [{ "selected": true, "text": "", "value": "" }],
-        "query": "",
-        "type": "textbox"
       }
     ]
   },
   "time": { "from": "now-1h", "to": "now" },
   "title": "Containers & Application Logs",
   "uid": "containers-app-logs",
-  "version": 5
+  "version": 7
 }
