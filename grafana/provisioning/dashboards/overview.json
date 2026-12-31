@@ -120,7 +120,7 @@
       "targets": [
         {
           "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{job=\"application\", service=~\"$service\", detected_level=~\"(?i)error\"} | json | line_format \"[{{.service}}] {{if .Message}}{{.Message}}{{else}}{{__line__}}{{end}}\"",
+          "expr": "{job=\"application\", service=~\"$service\"} | json | level=~\"(?i)error\" | line_format \"[{{.service}}] {{if .Message}}{{.Message}}{{else}}{{__line__}}{{end}}\"",
           "refId": "A"
         }
       ],
@@ -145,8 +145,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}}",
+          "expr": "sum by (name, id) (rate(container_cpu_usage_seconds_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
+          "legendFormat": "{{name}} {{id}}",
           "refId": "A"
         }
       ],
@@ -171,8 +171,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name) (container_memory_working_set_bytes{name!=\"\"})",
-          "legendFormat": "{{name}}",
+          "expr": "sum by (name, id) (container_memory_working_set_bytes{id=~\"/docker/.*|/system.slice/docker-.*\"})",
+          "legendFormat": "{{name}} {{id}}",
           "refId": "A"
         }
       ],
@@ -205,7 +205,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "node_filesystem_avail_bytes{mountpoint=\"/\", fstype!~\"tmpfs|overlay\"}",
+          "expr": "min(node_filesystem_avail_bytes{mountpoint=\"/\", fstype!~\"tmpfs|overlay\"})",
           "legendFormat": "Free Disk",
           "refId": "A"
         }
@@ -241,7 +241,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))",
+          "expr": "avg(100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)))",
           "legendFormat": "RAM Used %",
           "refId": "A"
         }
@@ -267,14 +267,14 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name) (rate(container_network_receive_bytes_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}} RX",
+          "expr": "sum by (name, id) (rate(container_network_receive_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
+          "legendFormat": "{{name}} {{id}} RX",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}} TX",
+          "expr": "sum by (name, id) (rate(container_network_transmit_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
+          "legendFormat": "{{name}} {{id}} TX",
           "refId": "B"
         }
       ],
@@ -299,14 +299,14 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}} Read",
+          "expr": "sum by (name, id) (rate(container_fs_reads_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
+          "legendFormat": "{{name}} {{id}} Read",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}} Write",
+          "expr": "sum by (name, id) (rate(container_fs_writes_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m]))",
+          "legendFormat": "{{name}} {{id}} Write",
           "refId": "B"
         }
       ],
@@ -331,7 +331,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "node_load1",
+          "expr": "avg(node_load1)",
           "legendFormat": "1m Load Avg",
           "refId": "A"
         }
@@ -388,5 +388,5 @@
   "time": { "from": "now-1h", "to": "now" },
   "title": "Containers & Application Logs",
   "uid": "containers-app-logs",
-  "version": 4
+  "version": 5
 }

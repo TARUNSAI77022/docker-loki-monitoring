@@ -1,5 +1,6 @@
 prometheus.exporter.cadvisor "docker" {
   docker_host = "unix:///var/run/docker.sock"
+  docker_only = true
 }
 
 prometheus.scrape "docker" {
