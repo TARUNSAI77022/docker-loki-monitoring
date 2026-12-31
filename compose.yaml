@@ -59,6 +59,7 @@ services:
     volumes:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
       - /:/rootfs:ro,rslave
       - /sys:/sys:ro
       - /var/lib/docker:/var/lib/docker:ro

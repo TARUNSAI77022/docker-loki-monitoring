@@ -145,8 +145,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "label_replace(sum by (id) (rate(container_cpu_usage_seconds_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m])), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
-          "legendFormat": "{{container}}",
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]))",
+          "legendFormat": "{{name}}",
           "refId": "A"
         }
       ],
@@ -171,8 +171,8 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "label_replace(sum by (id) (container_memory_working_set_bytes{id=~\"/docker/.*|/system.slice/docker-.*\"}), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
-          "legendFormat": "{{container}}",
+          "expr": "sum by (name) (container_memory_working_set_bytes{name!=\"\"})",
+          "legendFormat": "{{name}}",
           "refId": "A"
         }
       ],
@@ -229,14 +229,14 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "label_replace(sum by (id) (rate(container_fs_reads_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m])), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
-          "legendFormat": "{{container}} Read",
+          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{name!=\"\"}[5m]))",
+          "legendFormat": "{{name}} Read",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "label_replace(sum by (id) (rate(container_fs_writes_bytes_total{id=~\"/docker/.*|/system.slice/docker-.*\"}[5m])), \"container\", \"$1\", \"id\", \".*/(?:docker-)?([0-9a-f]{12}).*\")",
-          "legendFormat": "{{container}} Write",
+          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{name!=\"\"}[5m]))",
+          "legendFormat": "{{name}} Write",
           "refId": "B"
         }
       ],
@@ -269,5 +269,5 @@
   "time": { "from": "now-1h", "to": "now" },
   "title": "Containers & Application Logs",
   "uid": "containers-app-logs",
-  "version": 7
+  "version": 8
 }
