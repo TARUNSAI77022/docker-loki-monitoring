@@ -36,7 +36,7 @@ prometheus.relabel "host_usage" {
 
   rule {
     source_labels = ["__name__"]
-    regex         = "node_filesystem_avail_bytes|node_filesystem_size_bytes|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_load1|node_network_receive_bytes_total|node_network_transmit_bytes_total"
+    regex         = "node_filesystem_avail_bytes|node_filesystem_size_bytes|node_memory_MemAvailable_bytes|node_memory_MemTotal_bytes|node_load1|node_network_receive_bytes_total|node_network_transmit_bytes_total|node_cpu_seconds_total|node_boot_time_seconds"
     action        = "keep"
   }
 }
