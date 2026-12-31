@@ -7,7 +7,7 @@ services:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
       GF_USERS_ALLOW_SIGN_UP: 'false'
-      GF_SERVER_ROOT_URL: https://${GRAFANA_DOMAIN:?Set GRAFANA_DOMAIN}
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-}
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/overview.json
       LOKI_USER: ${LOKI_USER:?Set LOKI_USER}
       LOKI_PASSWORD: ${LOKI_PASSWORD:?Set LOKI_PASSWORD}
@@ -31,13 +31,8 @@ services:
   loki:
     image: caddy:2-alpine
     restart: unless-stopped
-    ports:
-      - '80:80'
-      - '443:443'
-      - '${LOKI_BIND:-127.0.0.1:3100}:3100'
+    ports: ['${LOKI_BIND:-127.0.0.1:3100}:3100']
     environment:
-      GRAFANA_DOMAIN: ${GRAFANA_DOMAIN:?Set GRAFANA_DOMAIN}
-      LOKI_DOMAIN: ${LOKI_DOMAIN:?Set LOKI_DOMAIN}
       LOKI_USER: ${LOKI_USER:?Set LOKI_USER}
       LOKI_PASSWORD: ${LOKI_PASSWORD:?Set LOKI_PASSWORD}
     command:
@@ -48,8 +43,6 @@ services:
         exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
     depends_on: [loki-backend]
   alloy:
     image: grafana/alloy:v1.21.3
@@ -97,5 +90,3 @@ volumes:
   loki:
   alloy:
   backup:
-  caddy_data:
-  caddy_config:
